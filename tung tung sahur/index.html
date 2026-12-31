@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff3f1">
+  <title>A Little Surprise for Roshni ❤️</title>
+  <style>
+    :root {
+      --pink: #f80945;
+      --deep-pink: #e71010;
+      --ink: #0c0809;
+      --muted: #98757f;
+      --white: #fffdfb;
+      --shadow: 0 16px 44px rgba(75, 0, 38, .25);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      color: var(--ink);
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    background:
+  radial-gradient(circle at 10% 15%, #d9a94f 0 2px, transparent 3px),
+  radial-gradient(circle at 90% 78%, #c9973e 0 2px, transparent 3px),
+  linear-gradient(145deg, #d6b66f, #caa552 56%, #e0bf78);
+      overflow-x: hidden;
+    }
+
+    button { font: inherit; }
+
+    #app {
+      position: relative;
+      min-height: 100vh;
+      min-height: 100svh;
+      isolation: isolate;
+    }
+
+    .decoration {
+      position: fixed;
+      z-index: -1;
+      opacity: .22;
+      pointer-events: none;
+      animation: drift 8s ease-in-out infinite;
+    }
+
+    .decoration.one { top: 12%; left: 7%; font-size: 24px; }
+    .decoration.two { top: 72%; right: 8%; font-size: 30px; animation-delay: -3s; }
+    .decoration.three { top: 38%; right: 6%; font-size: 18px; animation-delay: -5s; }
+
+    .screen {
+      width: min(100%, 660px);
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: auto;
+      padding: max(22px, env(safe-area-inset-top)) 20px max(26px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      text-align: center;
+      animation: enter .48s ease both;
+    }
+
+    .stage-label {
+      color: var(--deep-pink);
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .character-wrap {
+      min-height: 180px;
+      display: grid;
+      place-items: center;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .character {
+      display: block;
+      width: min(48vw, 245px);
+      height: min(34svh, 270px);
+      object-fit: contain;
+      filter: drop-shadow(0 12px 12px rgba(120, 61, 77, .1));
+    }
+
+    .bubble {
+      position: relative;
+      width: min(100%, 510px);
+      padding: 20px 22px;
+      border: 1px solid rgba(239, 120, 148, .2);
+      border-radius: 24px;
+      background: rgba(255, 253, 251, .94);
+      box-shadow: var(--shadow);
+      font-size: clamp(1.08rem, 4vw, 1.35rem);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    .bubble::before {
+      content: "";
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      width: 18px;
+      height: 18px;
+      background: var(--white);
+      border-top: 1px solid rgba(239, 120, 148, .2);
+      border-left: 1px solid rgba(239, 120, 148, .2);
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    .bubble.center { text-align: center; }
+
+    .actions {
+      width: 100%;
+      display: grid;
+      gap: 11px;
+      justify-items: center;
+    }
+
+    .btn {
+      min-height: 54px;
+      width: min(100%, 360px);
+      padding: 13px 20px;
+      border: 0;
+      border-radius: 18px;
+      color: white;
+      background: linear-gradient(135deg, var(--pink), var(--deep-pink));
+      box-shadow: 0 9px 18px rgba(216, 77, 114, .2);
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform .16s ease, filter .16s ease;
+    }
+
+    .btn:hover { filter: brightness(1.04); }
+    .btn:active { transform: scale(.97); }
+
+    .game-card {
+      width: 100%;
+      padding: 18px;
+      border: 1px solid rgba(239, 120, 148, .15);
+      border-radius: 26px;
+      background: rgba(255, 253, 251, .86);
+      box-shadow: var(--shadow);
+    }
+
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(8px, 2.8vw, 13px);
+      width: min(100%, 430px);
+      margin: 0 auto;
+    }
+
+    .memory-card {
+      aspect-ratio: .88;
+      min-width: 0;
+      border: 0;
+      border-radius: 17px;
+      color: white;
+      background: linear-gradient(145deg, #f49ab0, #df6e8d);
+      box-shadow: 0 6px 12px rgba(151, 76, 98, .14);
+      font-size: clamp(1.5rem, 8vw, 2.25rem);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform .18s ease, background .2s ease;
+    }
+
+    .memory-card:active { transform: scale(.95); }
+
+    .memory-card.revealed,
+    .memory-card.matched {
+      color: var(--deep-pink);
+      background: white;
+      outline: 2px solid #f4bdca;
+    }
+
+    .stats { color: var(--muted); font-weight: 700; }
+    .small-note { color: var(--muted); font-size: .92rem; }
+
+    .quiz-options {
+      width: 100%;
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .option {
+      min-height: 51px;
+      padding: 12px 15px;
+      border: 1px solid #f2c8d0;
+      border-radius: 15px;
+      color: var(--ink);
+      background: white;
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform .15s, background .15s;
+    }
+
+    .option:active { transform: scale(.985); }
+    .option.correct { color: #357453; background: #e6f7eb; border-color: #8ed0a5; }
+    .option.wrong { color: #a63b53; background: #fff0f1; border-color: #ec9eaa; }
+
+    .heart-button {
+      display: grid;
+      place-items: center;
+      width: min(58vw, 270px);
+      aspect-ratio: 1;
+      border: 0;
+      border-radius: 50%;
+      color: #ed6083;
+      background: radial-gradient(circle at 35% 27%, #ffe0e7, #ffc3d0 62%, #f79bb2);
+      box-shadow: 0 17px 40px rgba(216, 77, 114, .2), inset 0 3px 14px #fff8;
+      font-size: clamp(6rem, 29vw, 10rem);
+      line-height: 1;
+      cursor: pointer;
+      touch-action: manipulation;
+      animation: heartbeat 1.5s ease-in-out infinite;
+    }
+
+    .heart-button:active { transform: scale(.88); }
+    .heart-button:disabled { cursor: default; }
+    .tap-count { color: var(--deep-pink); font-size: 1.55rem; font-weight: 900; }
+
+    .pop-heart {
+      position: fixed;
+      z-index: 5;
+      pointer-events: none;
+      font-size: 22px;
+      animation: particle .85s ease-out forwards;
+    }
+
+    .final-illustration {
+      width: min(70vw, 310px);
+      height: min(31svh, 250px);
+      object-fit: contain;
+      border-radius: 25px;
+      filter: drop-shadow(0 12px 16px rgba(120, 61, 77, .12));
+    }
+
+    .final-placeholder {
+      width: min(100%, 390px);
+      min-height: 120px;
+      padding: 18px;
+      border: 2px dashed #e9a5b4;
+      border-radius: 20px;
+      color: var(--muted);
+      background: rgba(255,255,255,.7);
+      display: grid;
+      place-items: center;
+    }
+
+    .final-message {
+      width: 100%;
+      max-height: 47svh;
+      overflow: auto;
+      padding: 20px;
+      border: 1px solid rgba(239, 120, 148, .2);
+      border-radius: 22px;
+      background: rgba(255, 253, 251, .95);
+      box-shadow: var(--shadow);
+      text-align: left;
+      line-height: 1.75;
+      font-size: clamp(.98rem, 3.8vw, 1.12rem);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      scroll-behavior: smooth;
+    }
+
+    .celebrate { animation: celebrate .65s ease-in-out infinite alternate; }
+
+    @keyframes enter {
+      from { opacity: 0; transform: translateY(12px) scale(.99); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-9px); }
+    }
+
+    @keyframes drift {
+      0%, 100% { transform: translateY(0) rotate(-8deg); }
+      50% { transform: translateY(-13px) rotate(8deg); }
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.055); }
+    }
+
+    @keyframes particle {
+      0% { opacity: 1; transform: translate(-50%, -40%) scale(.6); }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), calc(-40% - 90px)) scale(1.3) rotate(25deg);
+      }
+    }
+
+    @keyframes celebrate {
+      to { transform: translateY(-7px) rotate(2deg); }
+    }
+
+    @media (max-height: 700px) {
+      .screen { gap: 11px; }
+      .character-wrap { min-height: 125px; }
+      .character { height: 23svh; }
+      .game-card { padding: 13px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Bonus ending screens */
+    .bonus-screen { gap: 12px; }
+    .bonk-board {
+      width: min(100%, 500px); aspect-ratio: 1;
+      padding: 13px; border-radius: 26px;
+      background: linear-gradient(#fff8e9dd,#ffe6d5ee), url("public/assets/bonk-background.png") center/cover;
+      box-shadow: var(--shadow); display: grid; grid-template-columns: repeat(3,1fr); gap: 10px;
+    }
+    .bonk-hole { position: relative; min-width: 0; overflow: hidden; border: 0; border-radius: 50%;
+      background: radial-gradient(ellipse at center, #613b32 0 42%, #a7654b 44% 53%, #e8ad78 56% 68%, #f7d3a5 70%);
+      touch-action: manipulation; cursor: pointer; }
+    .bonk-avatar { position: absolute; width: 94%; height: 120%; object-fit: contain; left: 3%; bottom: -105%;
+      transition: bottom .2s cubic-bezier(.2,.8,.3,1); pointer-events:none; }
+    .bonk-hole.up .bonk-avatar { bottom: -14%; }
+    .bonk-hole.hit .bonk-avatar { animation: bonk .36s ease; }
+    .bonk-word { position: absolute; z-index: 2; left: 50%; top: 8%; color:#e71010; font-weight:1000; font-size:clamp(1.2rem,6vw,2.2rem);
+      text-shadow:2px 2px white,-2px -2px white; transform:translate(-50%,-50%) rotate(-12deg); animation: bonkword .55s ease forwards; pointer-events:none; }
+    .mute-button { width:auto; min-height:40px; padding:8px 14px; border-radius:14px; }
+    .tear-title { margin:0; color:#e71055; font-size:clamp(4.5rem,20vw,8rem); line-height:.95; font-weight:1000; letter-spacing:.04em;
+      text-shadow:0 6px 0 #ffd0dc,0 12px 28px #a8003844; animation:titlebounce .8s cubic-bezier(.2,.9,.3,1.3) both; }
+    .tear-card { position:relative; width:100%; max-height:40svh; overflow:auto; padding:18px; background:#fffdfbf2; border-radius:22px; box-shadow:var(--shadow); text-align:left; white-space:pre-wrap; line-height:1.7; }
+    .final-reaction { font-size:clamp(1.5rem,6vw,2.4rem); font-weight:900; color:var(--deep-pink); animation:celebrate .6s ease-in-out infinite alternate; }
+    .cry-face { position:absolute; margin:70px 0 0 72px; font-size:2.3rem; filter:drop-shadow(0 2px 2px #fff); }
+    @keyframes bonk { 25% { transform:rotate(-14deg) scale(.9); } 70% { transform:rotate(12deg) scale(.85); } }
+    @keyframes bonkword { 0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-12deg)} 20%{opacity:1} 100%{opacity:0;transform:translate(-50%,-130%) scale(1.2) rotate(10deg)} }
+    @keyframes titlebounce { from{opacity:0;transform:translateY(25px) scale(.75)} 70%{transform:translateY(-8px) scale(1.05)} to{opacity:1;transform:none} }
+    @media (max-width:380px) { .bonk-board {gap:6px;padding:9px}.bonk-hole{min-height:0} }
+  </style>
+</head>
+<body>
+  <main id="app" aria-live="polite">
+    <span class="decoration one">✦</span>
+    <span class="decoration two">♡</span>
+    <span class="decoration three">✧</span>
+  </main>
+
+  <audio id="backgroundMusic" src="public/assets/romantic-music.mp3" loop preload="auto"></audio>
+
+  <script>
+    // These paths match your folder: public/assets/
+    const ASSETS = {
+      welcome: "public/assets/chibi-welcome.png",
+      mischievous: "public/assets/chibi-mischievous.png",
+      happy: "public/assets/chibi-happy.png",
+      angry: "public/assets/chibi-angry.png",
+      excited: "public/assets/chibi-excited.png",
+      couple: "public/assets/couple-chibi.png"
+    };
+
+    const FINAL_MESSAGE = "FINALLLYYYY.... 3 YEARS HAVE PASSED.... WE R TOGTHER FOR 3 YEARS 🫠... IT STILL FEELS LIKE... YESTERDAY I TEXTED U FIRST... BUT SINCE THEN... dheere dheere tum mere sab kuch hogaye... Abhi toh tumhare bina life imagine Krna bhi impossible hogaya hai.... U r my everything cutie 🫠... I pray God (you are my god) that... Hum aise hii.... Aur 100 saal sath rahe... Next life me bhi tum mere hi hoge... And hum kabhi buddhe na ho... Ye saal mene bhot kuch galat kiya... Bhot kuch sahi bhi kiya... Lekin... The thing is tumhare liye kabhi bhi mera pyaar kam nai hua hai... I STILL LOVE YOU THE SAME WAYY 🫠💘... Tumne mere sath jesa bhi behave Kiya ho... Jo bhi tumhare dimag me hai...idk... Bas itna pata hai ki I LOVE YOUUUUU THE MOSSTTT IN THE WORLD 💘... bas itna hi bolunga... ✌️... Khus raho itne me mere bhakua bacche";
+
+    const app = document.getElementById("app");
+    const backgroundMusic = document.getElementById("backgroundMusic");
+    backgroundMusic.volume = 0.10;
+    let musicStarted = false;
+    function startBackgroundMusic() {
+      if (musicStarted) return;
+      backgroundMusic.play().then(() => {
+        musicStarted = true;
+        document.removeEventListener("pointerdown", startBackgroundMusic);
+        document.removeEventListener("keydown", startBackgroundMusic);
+      }).catch(() => {});
+    }
+    startBackgroundMusic();
+    document.addEventListener("pointerdown", startBackgroundMusic);
+    document.addEventListener("keydown", startBackgroundMusic);
+    let uiAudioContext = null;
+    function uiTone(frequency, duration, volume, wave = "sine") {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        uiAudioContext ||= new AudioContextClass();
+        if (uiAudioContext.state === "suspended") uiAudioContext.resume();
+        const oscillator = uiAudioContext.createOscillator();
+        const gain = uiAudioContext.createGain();
+        const now = uiAudioContext.currentTime;
+        oscillator.type = wave;
+        oscillator.frequency.setValueAtTime(frequency, now);
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        oscillator.connect(gain);
+        gain.connect(uiAudioContext.destination);
+        oscillator.start(now);
+        oscillator.stop(now + duration);
+      } catch {}
+    }
+    document.addEventListener("pointerdown", event => {
+      if (event.target.closest("button")) uiTone(235, 0.055, 0.025, "triangle");
+    });
+    document.addEventListener("click", event => {
+      if (event.target.closest("button")) uiTone(620, 0.07, 0.035, "sine");
+    });
+    const state = { screen: "welcome", moves: 0, quizIndex: 0, taps: 0 };
+    let typeTimer = null;
+    let matched = 0;
+    let flipped = [];
+    let locked = false;
+
+    function character(asset, alt, extra = "") {
+      return `
+        <div class="character-wrap ${extra}">
+          <img class="character" src="${ASSETS[asset]}" alt="${alt}"
+            onerror="this.style.visibility='hidden'">
+        </div>`;
+    }
+
+    function showScreen(content) {
+      clearInterval(typeTimer);
+      app.querySelector(".screen")?.remove();
+      const section = document.createElement("section");
+      section.className = "screen";
+      section.innerHTML = content;
+      app.appendChild(section);
+      return section;
+    }
+
+    function typeInto(element, text, speed, done) {
+      clearInterval(typeTimer);
+      element.textContent = "";
+      let i = 0;
+      typeTimer = setInterval(() => {
+        element.textContent += text[i] || "";
+        i++;
+        if (i >= text.length) {
+          clearInterval(typeTimer);
+          if (done) done();
+        }
+      }, speed);
+    }
+
+    function welcome() {
+      state.screen = "welcome";
+      const s = showScreen(`
+        ${character("welcome", "Your chibi character welcoming Roshni")}
+        <div class="bubble center" id="dialogue"></div>
+        <div class="actions"><button class="btn" id="go" hidden>Yes I'm ready</button></div>
+      `);
+
+      typeInto(
+        s.querySelector("#dialogue"),
+        "Hewooo cutu👉👈, I have a surprise for you\nAre you ready????",
+        34,
+        () => { s.querySelector("#go").hidden = false; }
+      );
+
+      s.querySelector("#go").onclick = intro;
+    }
+
+    function intro() {
+      state.screen = "intro";
+      const s = showScreen(`
+        <div class="stage-label">A little challenge first</div>
+        ${character("mischievous", "Your chibi character looking mischievous")}
+        <div class="bubble center" id="dialogue"></div>
+        <div class="actions"><button class="btn" id="go" hidden>Let's Go!</button></div>
+      `);
+
+      typeInto(
+        s.querySelector("#dialogue"),
+        "Before moving to surprise.... U have to clear 3 stages 😈",
+        32,
+        () => { s.querySelector("#go").hidden = false; }
+      );
+
+      s.querySelector("#go").onclick = stage1;
+    }
+
+    function stage1() {
+      state.screen = "stage1";
+      state.moves = 0;
+      matched = 0;
+      flipped = [];
+      locked = false;
+
+      const symbols = ["💌", "🌹", "⭐", "💗", "💌", "🌹", "⭐", "💗"];
+      for (let i = symbols.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [symbols[i], symbols[j]] = [symbols[j], symbols[i]];
+      }
+
+      const s = showScreen(`
+        <div class="stage-label">Stage 1 · Match the pairs</div>
+        <h1>Find the matching cards ❤️</h1>
+        <div class="stats">Moves: <span id="moves">0</span></div>
+        <div class="game-card"><div class="memory-grid" id="grid"></div></div>
+        <div class="small-note">Tap two cards to see if they match.</div>
+      `);
+
+      const grid = s.querySelector("#grid");
+
+      symbols.forEach(symbol => {
+        const card = document.createElement("button");
+        card.className = "memory-card";
+        card.setAttribute("aria-label", "Face-down card");
+        card.dataset.symbol = symbol;
+        card.textContent = "?";
+
+        card.onclick = () => {
+          if (locked || card.classList.contains("revealed") || card.classList.contains("matched")) return;
+
+          card.classList.add("revealed");
+          card.textContent = symbol;
+          card.setAttribute("aria-label", symbol);
+          flipped.push(card);
+
+          if (flipped.length !== 2) return;
+
+          state.moves++;
+          s.querySelector("#moves").textContent = state.moves;
+
+          if (flipped[0].dataset.symbol === flipped[1].dataset.symbol) {
+            flipped.forEach(c => c.classList.add("matched"));
+            matched += 2;
+            flipped = [];
+            if (matched === symbols.length) setTimeout(stage1Done, 550);
+          } else {
+            locked = true;
+            setTimeout(() => {
+              flipped.forEach(c => {
+                c.classList.remove("revealed");
+                c.textContent = "?";
+                c.setAttribute("aria-label", "Face-down card");
+              });
+              flipped = [];
+              locked = false;
+            }, 800);
+          }
+        };
+
+        grid.appendChild(card);
+      });
+    }
+
+    function stage1Done() {
+      state.screen = "stage1done";
+      const s = showScreen(`
+        <div class="stage-label">Stage 1 complete!</div>
+        ${character("happy", "Your chibi character celebrating happily", "celebrate")}
+        <div class="bubble center">Wowww... Congrats...u r doing really well...</div>
+        <div class="actions"><button class="btn" id="next">Next Stage →</button></div>
+      `);
+      s.querySelector("#next").onclick = stage2;
+      confetti(18);
+    }
+
+    const questions = [
+      {
+        q: "What is my fav food?",
+        answers: ["Chicken", "Pizza", "Chocolates", "Pastry"],
+        correct: 0
+      },
+      {
+        q: "What is our fav date?",
+        answers: ["19th Sept", "26 Jan", "7 Sept", "1 Jan"],
+        correct: 0
+      },
+      {
+        q: "What's common betn us?",
+        answers: [
+          "Hum dono bhot cute hai",
+          "Hum dono ko Fruiti pasand hai",
+          "Hum dono bhot bakchod hai",
+          "All of the above"
+        ],
+        correct: 3
+      }
+    ];
+
+    function stage2() {
+      state.screen = "stage2";
+      state.quizIndex = 0;
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = questions[state.quizIndex];
+
+      const s = showScreen(`
+        <div class="stage-label">Stage 2 · How well do you know me?</div>
+        ${character("angry", "Your chibi character playfully angry")}
+        <div class="bubble center">Answers these to go next step... 😡</div>
+        <div class="game-card">
+          <div class="stats">Question ${state.quizIndex + 1} of 3</div>
+          <h2>${q.q}</h2>
+          <div class="quiz-options" id="options"></div>
+          <p class="small-note" id="feedback"></p>
+        </div>
+      `);
+
+      q.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.className = "option";
+        button.textContent = answer;
+
+        button.onclick = () => {
+          if (button.disabled) return;
+
+          if (index === q.correct) {
+            button.classList.add("correct");
+            s.querySelectorAll(".option").forEach(option => option.disabled = true);
+            s.querySelector("#feedback").textContent = "Yay, correct! 💖";
+
+            setTimeout(() => {
+              state.quizIndex++;
+              if (state.quizIndex === questions.length) stage2Done();
+              else renderQuestion();
+            }, 750);
+          } else {
+            button.classList.add("wrong");
+            s.querySelector("#feedback").textContent = "Hehe, try again cutu 💕";
+            setTimeout(() => button.classList.remove("wrong"), 600);
+          }
+        };
+
+        s.querySelector("#options").appendChild(button);
+      });
+    }
+
+    function stage2Done() {
+      state.screen = "stage2done";
+      const s = showScreen(`
+        <div class="stage-label">Quiz complete!</div>
+        ${character("happy", "Your chibi character celebrating")}
+        <div class="bubble center">You know me so well! 💖</div>
+        <div class="actions"><button class="btn" id="next">Next Stage →</button></div>
+      `);
+      s.querySelector("#next").onclick = stage3;
+      confetti(18);
+    }
+
+    function stage3() {
+      state.screen = "stage3";
+      state.taps = 0;
+
+      const s = showScreen(`
+        <div class="stage-label">Stage 3 · Love tapping challenge</div>
+        ${character("excited", "Your chibi character excited")}
+        <div class="bubble center">Tap 50 times in the heart to let me know that u love me soo soo soo much ✌️...</div>
+        <button class="heart-button" id="heart" aria-label="Tap the heart">♥</button>
+        <div class="tap-count" id="count">0 / 50</div>
+      `);
+
+      s.querySelector("#heart").onclick = event => {
+        if (state.taps >= 50) return;
+
+        state.taps++;
+        s.querySelector("#count").textContent = `${state.taps} / 50`;
+        makeParticle(event.clientX, event.clientY);
+
+        if (state.taps === 50) {
+          s.querySelector("#heart").disabled = true;
+          setTimeout(stage3Done, 500);
+        }
+      };
+    }
+
+    function stage3Done() {
+      state.screen = "stage3done";
+      showScreen(`
+        <div class="stage-label">You did it!</div>
+        ${character("excited", "Your chibi character excited and happy", "celebrate")}
+        <div class="bubble center">YAYYYYY! YOU DID IT! ❤️</div>
+      `);
+      confetti(50);
+      setTimeout(finalScreen, 1700);
+    }
+
+    function finalScreen() {
+      state.screen = "final";
+      const s = showScreen(`
+        <div class="stage-label">Our three years ❤️</div>
+        <img class="final-illustration" id="couple" src="${ASSETS.couple}" alt="Couple chibi illustration">
+        <div class="final-message" id="finalMessage"></div>
+      `);
+
+      const couple = s.querySelector("#couple");
+      couple.onerror = () => {
+        const placeholder = document.createElement("div");
+        placeholder.className = "final-placeholder";
+        placeholder.textContent = "Add your couple illustration at public/assets/couple-chibi.png";
+        couple.replaceWith(placeholder);
+      };
+
+      const messageBox = s.querySelector("#finalMessage");
+      typeInto(messageBox, FINAL_MESSAGE, 24, () => {
+        const next = document.createElement("button");
+        next.className = "btn"; next.textContent = "NEXTTTT →"; next.onclick = bonkGame;
+        s.appendChild(next);
+      });
+
+      const scrollTimer = setInterval(() => {
+        if (state.screen !== "final") {
+          clearInterval(scrollTimer);
+          return;
+        }
+        messageBox.scrollTop = messageBox.scrollHeight;
+      }, 120);
+
+      setTimeout(() => clearInterval(scrollTimer), FINAL_MESSAGE.length * 24 + 500);
+      confetti(15);
+    }
+
+    function bonkGame() {
+      state.screen = "bonk";
+      let hits = 0, active = -1, hitUsed = false, spawnTimer = null, hideTimer = null, muted = true;
+      const s = showScreen(`<div class="stage-label">BONK THE BOY! 💥</div><h1>Catch him if you can!</h1><div class="stats">Hits: <span id="hits">0/7</span></div><div class="bonk-board" id="board"></div><button class="btn mute-button" id="mute">🔇 Sound off</button><div class="small-note">Tap the chibi when he pops up!</div>`);
+      const board=s.querySelector("#board");
+      for(let i=0;i<9;i++) { const hole=document.createElement("button"); hole.className="bonk-hole";hole.setAttribute("aria-label","Bonk hole");hole.innerHTML=`<img class="bonk-avatar" src="${ASSETS.mischievous}" alt="">`;hole.onclick=()=>{if(i!==active||hitUsed)return;hitUsed=true;hits++;s.querySelector("#hits").textContent=`${hits}/7`;hole.classList.add("hit");const word=document.createElement("span");word.className="bonk-word";word.textContent=["BONK!","POW!","OOF!"][Math.floor(Math.random()*3)];hole.appendChild(word);setTimeout(()=>word.remove(),600);if(!muted)playBonk();clearTimeout(hideTimer);hideActive();if(hits===7){clearTimeout(spawnTimer);setTimeout(bonkDone,450)}else schedule();};board.appendChild(hole); }
+      s.querySelector("#mute").onclick=()=>{muted=!muted;s.querySelector("#mute").textContent=muted?"🔇 Sound off":"🔊 Sound on"};
+      function schedule(){spawnTimer=setTimeout(()=>{let next;do{next=Math.floor(Math.random()*9)}while(next===active);active=next;hitUsed=false;board.children[active].classList.add("up");hideTimer=setTimeout(()=>{hideActive();schedule()},650+Math.random()*650)},450+Math.random()*650)}
+      function hideActive(){if(active>=0)board.children[active].classList.remove("up","hit");active=-1}
+      schedule();
+    }
+    function playBonk(){try{const C=window.AudioContext||window.webkitAudioContext,ctx=new C(),o=ctx.createOscillator(),g=ctx.createGain();o.type="triangle";o.frequency.setValueAtTime(220,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(75,ctx.currentTime+.12);g.gain.setValueAtTime(.12,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.16);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.17)}catch{}}
+    function bonkDone(){state.screen="bonkdone";const s=showScreen(`<div class="stage-label">Mercy, please! 😭</div><div class="character-wrap celebrate" style="position:relative"><img class="character" src="${ASSETS.angry}" alt="Chibi looking teary"><span class="cry-face" aria-hidden="true">😭</span></div><div class="bubble center" id="bonkline"></div><button class="btn" id="sorry" hidden>OKAY OKAY, SORRYYYY 😭</button>`);typeInto(s.querySelector("#bonkline"),"ENOUGH IS ENOUGH... DONT HIT ME MOREE... I WILL CRY... ✌️",38,()=>{s.querySelector("#sorry").hidden=false});s.querySelector("#sorry").onclick=rewardIntro;confetti(20)}
+    function rewardIntro(){state.screen="rewardIntro";const s=showScreen(`<div class="stage-label">A little reward 💗</div><div class="character-wrap"><img class="character" src="${ASSETS.happy}" alt="Happy chibi"></div><h1 class="tear-title">TAREEF</h1><div class="bubble center">Your reward for surviving my nonsense! 💗</div><button class="btn" id="start">Open your reward 💌</button>`);confetti(30);s.querySelector("#start").onclick=rewardScreen}
+    const TAREEF_MESSAGE=`fake tareef nai hai okayyiieee....
+
+I loveeeeeee ur eyes.... Bhottt sundar hai yaar... Whenever tumhare aankh pe light girta hai bhai kitna sundar dikhta hai....
+I love your smile so muchhh...
+I love your hairs.... I love everything about you.....
+There is no way ki mai tumko khudse chhod du... Cuz u r so beautiful....
+Jab tak khudse galti na karo... I am not leaving you....
+Cuzzzz u r the most beautiful girl I have ever seen in my entire life ✌️😋😋....
+Ilysm twin....
+Tum bhi mujheeeeeeee utna hi pyaar karte ho na cutie??...
+Say??...
+Boloooo...
+Agar krte ho then...
+Whatsapp me.... Vn bhejo....ily bolke 🫠`;
+    function rewardScreen(){state.screen="reward";const s=showScreen(`<div class="stage-label">A message for you 💗</div><div class="character-wrap"><img class="character" src="${ASSETS.happy}" alt="Happy and shy chibi"></div><h1 class="tear-title">TAREEF</h1><div class="bubble center">Your reward for surviving my nonsense! 💗</div><div class="tear-card" id="tearMessage"></div><div id="lastPrompt" hidden><h2>ONE LAST THINGGGG... 💗</h2><button class="btn" id="ily">ILY TOO! 🫠</button></div>`);typeSentences(s.querySelector("#tearMessage"),TAREEF_MESSAGE,()=>{s.querySelector("#lastPrompt").hidden=false;s.querySelector("#ily").onclick=finalReaction});confetti(24)}
+    function typeSentences(el,text,done){clearInterval(typeTimer);el.textContent="";const parts=text.split(/(?<=[.!?])\s+(?=\S)/);let p=0,c=0;function step(){if(p>=parts.length){done();return}const part=(p?" ":"")+parts[p];if(c===0&&p>0)el.textContent+="\n\n";el.textContent+=part[c++]||"";el.scrollTop=el.scrollHeight;if(c>=part.length){p++;c=0;setTimeout(step,420)}else typeTimer=setTimeout(step,25)}step()}
+    function finalReaction(){state.screen="finalreaction";showScreen(`<div class="final-reaction">HEHEHE, I KNEW ITTT! 💗</div><div class="character-wrap celebrate"><img class="character" src="${ASSETS.excited}" alt="Celebrating chibi"></div>`);confetti(55)}
+
+    function makeParticle(x, y) {
+      const particle = document.createElement("span");
+      particle.className = "pop-heart";
+      particle.textContent = ["♡", "♥", "✦"][Math.floor(Math.random() * 3)];
+      particle.style.left = `${x}px`;
+      particle.style.top = `${y}px`;
+      particle.style.setProperty("--dx", `${Math.random() * 120 - 60}px`);
+      document.body.appendChild(particle);
+      setTimeout(() => particle.remove(), 900);
+    }
+
+    function confetti(amount) {
+      for (let i = 0; i < amount; i++) {
+        setTimeout(() => {
+          makeParticle(Math.random() * window.innerWidth, window.innerHeight * (.25 + Math.random() * .55));
+        }, i * 35);
+      }
+    }
+
+    welcome();
+  </script>
+</body>
+</html>
